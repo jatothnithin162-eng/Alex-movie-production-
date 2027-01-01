@@ -21,7 +21,7 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 </style></head>
 <body>
 <header><div class="brand"><div class="mark">AX</div><div><h1>ALEX MOVIE PRODUCTION</h1><div class="sub">Independent filmmaking • AI tools • Open workflows</div></div></div>
-<nav><button class="tab active" data-target="studio">Studio Home</button><button class="tab" data-target="library">Tools Library</button><button class="tab" data-target="workflow">Production Workflow</button><button class="tab" data-target="about">Free-First Policy</button></nav></header>
+<nav><button class="tab active" data-target="studio">Studio Home</button><button class="tab" data-target="library">Tools Library</button><button class="tab" data-target="workflow">Production Workflow</button><button class="tab" data-target="release">Release & Cleanup</button><button class="tab" data-target="about">Free-First Policy</button></nav></header>
 <main class="wrap">
 <section id="studio" class="view">
 <div class="hero"><div><div class="tag open">PROJECT STARTED · PHASE 1</div><h2>From story idea to finished film.</h2><p>Plan a film, explore production tools, organize assets and build a repeatable workflow. This first release is a GitHub Pages dashboard and tools directory. It does not pretend that a static website can run heavy AI video models by itself.</p><button class="primary" onclick="show('library')">Explore tools</button> <button onclick="show('workflow')">View workflow</button></div><div class="stat"><strong id="toolCount">0</strong><span class="muted">curated tools and models</span><p class="muted">No paid plans • Local/free software • Open projects</p></div></div>
@@ -35,6 +35,30 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 <section id="workflow" class="view section" hidden><h2>Recommended production pipeline</h2><p class="muted">Start small: create a 30–60 second proof-of-concept before attempting a full feature film.</p>
 <div class="workflow"><div class="step"><b>STEP 1</b><h3>Pre-production</h3><p>Write a short script, break it into scenes, prepare character descriptions and a shot list.</p></div><div class="step"><b>STEP 2</b><h3>Visual development</h3><p>Use Blender/GIMP/Krita for designs; ComfyUI with a compatible image model for concept art.</p></div><div class="step"><b>STEP 3</b><h3>Generate / capture</h3><p>Use local video models only when suitable hardware is available. Otherwise record footage or animate in Blender.</p></div><div class="step"><b>STEP 4</b><h3>Dialogue & sound</h3><p>Record voices or use local TTS. Use Audacity for cleanup and mixing; check voice/model licenses.</p></div><div class="step"><b>STEP 5</b><h3>Edit & composite</h3><p>Assemble in Kdenlive, Shotcut or Blender. Use Natron for node-based compositing.</p></div><div class="step"><b>STEP 6</b><h3>Review & export</h3><p>Check continuity, subtitles, sound levels, credits and rights before exporting.</p></div></div>
 <div class="section two"><div class="panel"><h3>Project checklist</h3><ul class="list"><li>Story and screenplay approved</li><li>Character and location reference sheets</li><li>Scene-by-scene shot list</li><li>Voice, music and asset licenses checked</li><li>Rough cut reviewed</li><li>Final export and backup completed</li></ul></div><div class="panel"><h3>Important limitations</h3><ul class="list"><li>GitHub Pages hosts the website, not GPU model inference.</li><li>Free public demo spaces can queue, sleep or impose quotas.</li><li>Local generation still costs electricity and requires capable hardware.</li><li>Do not clone a real person's voice or face without permission.</li></ul></div></div></section>
+<section id="release" class="view section" hidden>
+<h2>Release & Storage Cleanup</h2>
+<p class="muted">Plan a launch across platforms, record the public release links, then review the backup and cleanup checklist.</p>
+<div class="two">
+<div class="panel">
+<h3>Movie release plan</h3>
+<label for="releaseTitle">Movie / project title</label><br><input id="releaseTitle" placeholder="Enter movie title" style="width:100%;margin:6px 0 12px;padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--silver)">
+<label for="releaseDate">Planned launch date</label><br><input id="releaseDate" type="date" style="margin:6px 0 12px;padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--silver)">
+<p><b>Release platforms</b></p>
+<div class="platforms"><label><input type="checkbox" value="YouTube"> YouTube</label> <label><input type="checkbox" value="Instagram"> Instagram</label> <label><input type="checkbox" value="Facebook"> Facebook</label> <label><input type="checkbox" value="Vimeo"> Vimeo</label> <label><input type="checkbox" value="Other"> Other</label></div>
+<button class="primary" id="saveRelease" style="margin-top:14px">Save release plan</button>
+<p class="muted" id="releaseMessage" aria-live="polite"></p>
+</div>
+<div class="panel">
+<h3>Release safety checklist</h3>
+<ul class="list"><li>Final movie export completed and checked.</li><li>Keep an original master copy and a second backup.</li><li>Upload separately to each chosen platform.</li><li>Open each public link and verify playback, sound and visibility.</li><li>Only then consider removing duplicate working files.</li></ul>
+<div class="notice"><b>Never delete the only master copy.</b> Keep at least one verified backup before clearing temporary footage or render files.</div>
+</div>
+</div>
+<div class="section panel">
+<h3>Saved release plans</h3><div id="releasePlans" class="muted">No release plans saved in this browser yet.</div>
+<p class="muted">This first version saves release-plan details in this browser only. Direct publishing to YouTube / Instagram and deleting real cloud files are not connected yet; those require platform authorization and a connected storage service.</p>
+</div>
+</section>
 <section id="about" class="view section" hidden><h2>Completely free production policy</h2><div class="panel"><p>Only tools that can be used without a paid subscription or paid plan are listed. Hosted services with limited free credits, quotas or paid upgrades are excluded. Each included project still has its own license and hardware requirements:</p><ul class="list"><li><b>Open-source / open weights:</b> code or model weights are available, subject to each license.</li><li><b>Free software:</b> no software fee, but may not be open-source.</li></ul><p>Before commercial release, verify model, dataset, music, font, stock-asset and voice licenses individually. Tool inclusion is not a guarantee of commercial rights.</p></div></section>
 </main><footer>Alex Movie Production · Phase 1 dashboard · Built for GitHub Pages</footer>
 <script>
@@ -54,7 +78,7 @@ const data=[
 ["So-VITS-SVC","Voice & Dubbing","Open-source project","Local singing-voice conversion research; use only recordings and voices you have rights to use.","https://github.com/svc-develop-team/so-vits-svc","open"],
 ["SadTalker","Digital Humans","Open-source project","Animate a portrait from audio locally; respect consent and the project license.","https://github.com/OpenTalker/SadTalker","open"],
 ["ReActor","Face & VFX Workflow","Open-source project","ComfyUI face-processing workflow; use only authorized images and identities.","https://github.com/Gourieff/comfyui-reactor-node","open"],
-["roop","Face & VFX Workflow","Open-source project","Local face-swap research workflow; use only authorized source material and check maintenance status.","https://github.com/s0md3v/roop","open"]
+["roop","Face & VFX Workflow","Open-source project","Local face-swap research workflow; use only authorized source material and check maintenance status.","https://github.com/s0md3v/roop","open"],
 ["Audacity","Audio Editing","Free & open-source","Record, clean, edit and mix dialogue, effects and music.","https://www.audacityteam.org/","free"],
 ["AudioCraft / MusicGen","Music & Sound","Open-source code / model terms","Music and audio generation research; check the model license and commercial restrictions.","https://github.com/facebookresearch/audiocraft","open"],
 ["Blender","3D, VFX & Animation","Free & open-source","3D modeling, rigging, animation, rendering, compositing and editing.","https://www.blender.org/","free"],
@@ -81,4 +105,10 @@ function render(){const q=document.querySelector('#search').value.toLowerCase(),
 document.querySelector('#search').addEventListener('input',render);cat.addEventListener('change',render);document.querySelector('#license').addEventListener('change',render);render();
 function show(id){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==id);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.target===id));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.target)));
+const releaseKey='alexMovieReleasePlansV1';
+function readPlans(){try{return JSON.parse(localStorage.getItem(releaseKey)||'[]')}catch(e){return []}}
+function drawPlans(){const el=document.querySelector('#releasePlans');const plans=readPlans();if(!plans.length){el.textContent='No release plans saved in this browser yet.';return}el.innerHTML=plans.map((p,i)=>'<div class="step" style="margin:10px 0"><b>PLAN '+(i+1)+'</b><h3>'+escapeHtml(p.title)+'</h3><p>Launch: '+(p.date||'Not set')+'</p><p>Platforms: '+p.platforms.map(escapeHtml).join(', ')+'</p></div>').join('')}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelector('#saveRelease').addEventListener('click',()=>{const title=document.querySelector('#releaseTitle').value.trim();const date=document.querySelector('#releaseDate').value;const platforms=[...document.querySelectorAll('.platforms input:checked')].map(x=>x.value);if(!title||!platforms.length){document.querySelector('#releaseMessage').textContent='Enter a project title and select at least one platform.';return}const plans=readPlans();plans.push({title,date,platforms,createdAt:new Date().toISOString()});localStorage.setItem(releaseKey,JSON.stringify(plans));document.querySelector('#releaseMessage').textContent='Release plan saved in this browser.';drawPlans()});
+drawPlans();
 </script></body></html>
