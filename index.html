@@ -182,6 +182,7 @@ try{
  const cube=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.25,1.25),new THREE.MeshNormalMaterial());scene.add(cube);
  function tick(){requestAnimationFrame(tick);cube.rotation.x+=0.008;cube.rotation.y+=0.012;renderer.render(scene,camera)}tick();
  window.addEventListener('resize',()=>{const w=host.clientWidth;camera.aspect=w/230;camera.updateProjectionMatrix();renderer.setSize(w,230)});
+ new ResizeObserver(()=>{const w=host.clientWidth;if(w>0){camera.aspect=w/230;camera.updateProjectionMatrix();renderer.setSize(w,230)}}).observe(host);
  threeStatus.textContent='PASS — Three.js loaded and rendered a rotating 3D cube.';
 }catch(e){threeStatus.textContent='FAIL — Three.js could not load: '+e.message;}
 </script>
