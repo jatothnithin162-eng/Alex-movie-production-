@@ -47,7 +47,7 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 <h3>2. Video.js — video player test</h3>
 <p class="muted">Press play to test browser playback through Video.js. Internet access is required for the sample media.</p>
 <div id="videoTest" style="background:#080c13;border:1px solid var(--line);border-radius:12px;padding:8px;min-height:160px">
-<video-player style="display:block;width:100%;aspect-ratio:16/9"><video-skin style="aspect-ratio:16/9"><video id="alexSampleVideo" controls playsinline preload="metadata" style="width:100%;height:100%" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video></video-skin></video-player>
+<video id="alexSampleVideo" class="video-js vjs-default-skin" controls playsinline preload="metadata" style="width:100%;aspect-ratio:16/9" data-setup="{}"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4"></video>
 </div>
 <p id="videoStatus" class="muted" aria-live="polite">Loading Video.js player…</p>
 </div>
@@ -269,26 +269,22 @@ try{
  threeStatus.textContent='PASS — Three.js loaded and rendered a rotating 3D cube.';
 }catch(e){threeStatus.textContent='FAIL — Three.js could not load: '+e.message;}
 </script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@videojs/cdn@10.10.0/video.js"></script>
+<link rel="stylesheet" href="https://vjs.zencdn.net/8.23.4/video-js.css">
+<script src="https://vjs.zencdn.net/8.23.4/video.min.js"></script>
 <script>
 window.addEventListener('load',()=>{
  const status=document.querySelector('#videoStatus');
- const player=document.querySelector('#alexSampleVideo');
- const deadline=Date.now()+10000;
- const checkComponents=()=>{
-  if(customElements.get('video-player') && customElements.get('video-skin')){
-   status.textContent='READY — Video.js player loaded. Press Play; playback will be marked PASS only after the sample starts.';
-  }else if(Date.now()<deadline){
-   setTimeout(checkComponents,250);
-  }else{
-   status.textContent='FAIL — Video.js components did not register. Check internet/CDN access.';
-  }
- };
- checkComponents();
- player.addEventListener('loadedmetadata',()=>{status.textContent='READY — Sample video metadata loaded. Press Play to complete the playback test.';});
- player.addEventListener('canplay',()=>{status.textContent='READY — Sample video can play. Press Play to verify playback.';});
- player.addEventListener('playing',()=>status.textContent='PASS — Video.js sample video is actively playing.');
- player.addEventListener('error',()=>status.textContent='FAIL — Sample media could not load or play. Check network access and media URL.');
+ const el=document.querySelector('#alexSampleVideo');
+ if(typeof window.videojs!=='function'){
+  status.textContent='FAIL — Video.js library did not load. Check CDN/network access.';
+  return;
+ }
+ try{
+  const player=window.videojs(el,{fluid:true,responsive:true,controls:true,preload:'metadata'});
+  player.ready(()=>status.textContent='READY — Video.js initialized. Press Play to complete the playback test.');
+  player.on('playing',()=>status.textContent='PASS — Video.js sample video is actively playing.');
+  player.on('error',()=>status.textContent='FAIL — Video.js could not load or play the sample media.');
+ }catch(e){status.textContent='FAIL — '+(e?.message||String(e));}
 });
 </script>
 <script type="module">
