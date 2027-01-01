@@ -331,7 +331,7 @@ document.querySelector('#piGenerate').addEventListener('click',async()=>{
    piperModule=await import('https://esm.sh/@mintplex-labs/piper-tts-web@1.0.3?bundle');
   }
   const wasmBase='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
-  const session=await piperModule.TtsSession.create({voiceId,wasmPaths:{onnxWasm:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/',piperData:wasmBase+'.data',piperWasm:wasmBase+'.wasm'},progress:p=>{if(p?.loaded!=null&&p?.total)piStatus.textContent='Downloading voice model: '+Math.round(p.loaded/p.total*100)+'%';}});
+  const session=await piperModule.TtsSession.create({voiceId,wasmPaths:{onnxWasm:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/dist/',piperData:wasmBase+'.data',piperWasm:wasmBase+'.wasm'},progress:p=>{if(p?.loaded!=null&&p?.total)piStatus.textContent='Downloading voice model: '+Math.round(p.loaded/p.total*100)+'%';}});
   const wav=await session.predict(text);
   if(!(wav instanceof Blob)||!wav.size)throw new Error('Piper returned no audio');
   if(piUrl)URL.revokeObjectURL(piUrl);piUrl=URL.createObjectURL(wav);
