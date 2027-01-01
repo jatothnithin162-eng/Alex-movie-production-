@@ -34,7 +34,7 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 <div class="grid" id="tools"></div></section>
 
 <section id="tooltest" class="view section" hidden>
-<h2>Tool Lab — Batch 3 (8 tools)</h2>
+<h2>Tool Lab — Batch 4 (10 tools)</h2>
 <p class="muted">These tools open and run inside this Alex Studio page. Model weights and browser libraries download on first use; inference runs locally in the browser.</p>
 <div class="two">
 <div class="panel">
@@ -108,6 +108,31 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
    <button id="mgGenerate" class="primary" type="button" style="margin-top:10px">Load model and generate music</button>
    <p id="mgStatus" class="muted" aria-live="polite">MusicGen model not loaded.</p>
    <audio id="mgAudio" controls style="width:100%;display:none"></audio>
+  </div>
+ </div>
+ <div class="two" style="margin-top:18px">
+  <div class="panel">
+   <h3>9. Audacity — Browser audio editing workspace</h3>
+   <p class="muted">Core in-site audio editing: inspect waveform, trim, normalize, apply fades and export WAV. This is a browser workspace, not the full Audacity desktop application.</p>
+   <input id="audInput" type="file" accept="audio/*">
+   <canvas id="audWave" width="640" height="110" style="width:100%;height:110px;margin-top:10px;background:#080c13;border-radius:8px"></canvas>
+   <div class="two" style="margin-top:10px"><label>Start (sec)<input id="audStart" type="number" min="0" step="0.1" value="0" style="width:100%"></label><label>End (sec)<input id="audEnd" type="number" min="0" step="0.1" value="0" style="width:100%"></label></div>
+   <div class="meta"><label><input id="audNormalize" type="checkbox" checked> Normalize</label><label><input id="audFadeIn" type="checkbox"> Fade in</label><label><input id="audFadeOut" type="checkbox"> Fade out</label></div>
+   <button id="audExport" class="primary" type="button" disabled>Export edited WAV</button>
+   <p id="audStatus" class="muted" aria-live="polite">Choose an audio file to begin.</p>
+   <audio id="audPreview" controls style="width:100%;display:none"></audio>
+   <a id="audDownload" hidden download="alex-edited-audio.wav">Download edited WAV</a>
+  </div>
+  <div class="panel">
+   <h3>10. FreeMoCap — Browser motion-capture workspace</h3>
+   <p class="muted">Single-camera 2D pose landmark capture from an uploaded video, processed locally with MediaPipe. Exports frame-by-frame landmarks as CSV. This is not the full multi-camera 3D FreeMoCap desktop pipeline.</p>
+   <input id="mocapInput" type="file" accept="video/*">
+   <label style="display:block;margin-top:10px">Sampling rate <select id="mocapRate"><option value="1">1 frame/sec</option><option value="2" selected>2 frames/sec</option><option value="4">4 frames/sec</option></select></label>
+   <button id="mocapRun" class="primary" type="button" style="margin-top:10px">Analyze pose landmarks</button>
+   <p id="mocapStatus" class="muted" aria-live="polite">Pose model not loaded.</p>
+   <video id="mocapVideo" controls playsinline style="display:none;width:100%;max-width:100%"></video>
+   <canvas id="mocapCanvas" width="320" height="240" style="display:none;width:100%;height:auto;background:#080c13;border-radius:8px"></canvas>
+   <a id="mocapDownload" hidden download="alex-motion-capture.csv">Download motion CSV</a>
   </div>
  </div>
  <div class="notice"><b>Test rule:</b> A successful demo confirms only that the browser integration works. It does not mean the desktop application, AI model, GPU rendering or full tool features are hosted on GitHub Pages.</div>
@@ -187,7 +212,7 @@ const data=[
 ["SadTalker","Digital Humans","Open-source project","Animate a portrait from audio locally; respect consent and the project license.","https://github.com/OpenTalker/SadTalker","open"],
 ["ReActor","Face & VFX Workflow","Open-source project","ComfyUI face-processing workflow; use only authorized images and identities.","https://github.com/Gourieff/comfyui-reactor-node","open"],
 ["roop","Face & VFX Workflow","Open-source project","Local face-swap research workflow; use only authorized source material and check maintenance status.","https://github.com/s0md3v/roop","open"],
-["Audacity","Audio Editing","Free & open-source","Record, clean, edit and mix dialogue, effects and music.","https://www.audacityteam.org/","free"],
+["Audacity","Audio Editing","Free & open-source","In-site browser workspace: waveform preview, trim, normalize, fade and WAV export. Core audio editing, not the full Audacity desktop app.","https://www.audacityteam.org/","free"],
 ["AudioCraft / MusicGen","Music & Sound","Open-source code / model terms","Music and audio generation research; check the model license and commercial restrictions.","https://github.com/facebookresearch/audiocraft","open"],
 ["Blender","3D, VFX & Animation","Free & open-source","3D modeling, rigging, animation, rendering, compositing and editing.","https://www.blender.org/","free"],
 ["Krita","Art & Storyboards","Free & open-source","Digital painting, concept art, storyboards and frame-by-frame 2D animation.","https://krita.org/","free"],
@@ -198,7 +223,7 @@ const data=[
 ["Natron","Compositing & VFX","Free & open-source","Node-based compositing for visual effects and finishing.","https://natrongithub.github.io/","free"],
 ["FFmpeg","Media Utilities","Free & open-source","Command-line media conversion, encoding, muxing and processing.","https://ffmpeg.org/","free"],
 ["RIFE","Video Enhancement","Open-source project","Frame interpolation for smoother motion and slow-motion workflows.","https://github.com/hzwer/ECCV2022-RIFE","open"],
-["FreeMoCap","Motion Capture","Free & open-source","Markerless motion capture research using camera recordings.","https://github.com/freemocap/freemocap","free"],
+["FreeMoCap","Motion Capture","Free & open-source","In-site single-camera 2D pose capture with CSV export; not the full multi-camera 3D FreeMoCap desktop pipeline.","https://github.com/freemocap/freemocap","free"],
 ["Mixamo","Character Animation","Free web service","Free character rigging and animation library; an Adobe account and terms may apply.","https://www.mixamo.com/","free"],
 
 
@@ -209,7 +234,7 @@ const data=[
 ];
 const categories=[...new Set(data.map(x=>x[1]))].sort();const cat=document.querySelector('#category');categories.forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;cat.append(o)});
 document.querySelector('#toolCount').textContent=data.length;
-function render(){const q=document.querySelector('#search').value.toLowerCase(),c=cat.value,l=document.querySelector('#license').value;const items=data.filter(x=>(c==='all'||x[1]===c)&&(l==='all'||x[5]===l)&&x.join(' ').toLowerCase().includes(q));document.querySelector('#shown').textContent=items.length+' shown';document.querySelector('#tools').innerHTML=items.map(x=>{const ready=['Three.js','Video.js','FFmpeg','Whisper','Kokoro TTS','Piper','RIFE','AudioCraft / MusicGen'].includes(x[0]);return '<article class="tool"><div class="muted" style="font-size:11px">'+x[1]+'</div><h3>'+x[0]+'</h3><div class="meta"><span class="tag '+(x[5]==='tier'?'':'open')+'">'+x[2]+'</span><span class="tag">'+(ready?'In-site test workspace':'Integration pending')+'</span></div><p>'+x[3]+'</p><div class="actions">'+(ready?'<button class="primary" type="button" data-open-tool="tooltest">Open in Alex Studio</button>':'<button type="button" disabled aria-disabled="true">In-site workspace not ready</button>')+'</div></article>'}).join('')||'<p class="muted">No matching tools. Try another search.</p>'}
+function render(){const q=document.querySelector('#search').value.toLowerCase(),c=cat.value,l=document.querySelector('#license').value;const items=data.filter(x=>(c==='all'||x[1]===c)&&(l==='all'||x[5]===l)&&x.join(' ').toLowerCase().includes(q));document.querySelector('#shown').textContent=items.length+' shown';document.querySelector('#tools').innerHTML=items.map(x=>{const ready=['Three.js','Video.js','FFmpeg','Whisper','Kokoro TTS','Piper','RIFE','AudioCraft / MusicGen','Audacity','FreeMoCap'].includes(x[0]);return '<article class="tool"><div class="muted" style="font-size:11px">'+x[1]+'</div><h3>'+x[0]+'</h3><div class="meta"><span class="tag '+(x[5]==='tier'?'':'open')+'">'+x[2]+'</span><span class="tag">'+(ready?'In-site test workspace':'Integration pending')+'</span></div><p>'+x[3]+'</p><div class="actions">'+(ready?'<button class="primary" type="button" data-open-tool="tooltest">Open in Alex Studio</button>':'<button type="button" disabled aria-disabled="true">In-site workspace not ready</button>')+'</div></article>'}).join('')||'<p class="muted">No matching tools. Try another search.</p>'}
 document.querySelector('#search').addEventListener('input',render);cat.addEventListener('change',render);document.querySelector('#license').addEventListener('change',render);document.querySelector('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-open-tool]');if(b)show(b.dataset.openTool)});render();
 function show(id){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==id);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.target===id));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.target)));
@@ -426,6 +451,26 @@ document.querySelector('#mgGenerate').addEventListener('click',async()=>{
   const player=document.querySelector('#mgAudio');player.src=mgUrl;player.style.display='block';await player.play();
   status.textContent='PASS — MusicGen generated '+Math.round(blob.size/1024)+' KB of audio.';
  }catch(e){status.textContent='FAIL — '+(e?.message||String(e));}finally{mgBusy=false;button.disabled=false;}
+});
+</script>
+<script type="module">
+let audBuffer=null,audContext=null,audUrl=null;
+const audStatus=document.querySelector('#audStatus'),audCanvas=document.querySelector('#audWave'),audCtx=audCanvas.getContext('2d');
+function drawWave(buffer){const d=buffer.getChannelData(0),w=audCanvas.width,h=audCanvas.height,step=Math.max(1,Math.floor(d.length/w));audCtx.clearRect(0,0,w,h);audCtx.strokeStyle='#76a9ff';audCtx.beginPath();for(let x=0;x<w;x++){let min=1,max=-1;for(let j=0;j<step;j++){const v=d[x*step+j]||0;min=Math.min(min,v);max=Math.max(max,v)}audCtx.moveTo(x,(1+min)*h/2);audCtx.lineTo(x,(1+max)*h/2)}audCtx.stroke();}
+document.querySelector('#audInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{audStatus.textContent='Decoding audio…';const raw=await file.arrayBuffer();audContext=new AudioContext();audBuffer=await audContext.decodeAudioData(raw);document.querySelector('#audStart').value=0;document.querySelector('#audEnd').value=audBuffer.duration.toFixed(2);drawWave(audBuffer);const p=document.querySelector('#audPreview');p.src=URL.createObjectURL(file);p.style.display='block';document.querySelector('#audExport').disabled=false;audStatus.textContent='READY — '+audBuffer.duration.toFixed(2)+' sec, '+audBuffer.sampleRate+' Hz.';}catch(err){audStatus.textContent='FAIL — '+(err?.message||String(err));}});
+function encodeWav(buffer,start,end,normalize,fadeIn,fadeOut){const rate=buffer.sampleRate,channels=buffer.numberOfChannels,from=Math.max(0,Math.floor(start*rate)),to=Math.min(buffer.length,Math.floor(end*rate)),length=to-from;if(length<=0)throw new Error('Invalid trim range');const data=Array.from({length:channels},(_,ch)=>buffer.getChannelData(ch).slice(from,to));let peak=0;for(const channel of data)for(const v of channel)peak=Math.max(peak,Math.abs(v));const gain=normalize&&peak>0?0.98/peak:1;const bytes=44+length*channels*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);const write=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};write(0,'RIFF');v.setUint32(4,bytes-8,true);write(8,'WAVE');write(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);write(36,'data');v.setUint32(40,length*channels*2,true);let pos=44;for(let i=0;i<length;i++){let f=1;if(fadeIn)f*=Math.min(1,i/Math.max(1,rate*1.5));if(fadeOut)f*=Math.min(1,(length-1-i)/Math.max(1,rate*1.5));for(let ch=0;ch<channels;ch++){const s=Math.max(-1,Math.min(1,data[ch][i]*gain*f));v.setInt16(pos,s<0?s*32768:s*32767,true);pos+=2;}}return new Blob([ab],{type:'audio/wav'});}
+document.querySelector('#audExport').addEventListener('click',()=>{try{if(!audBuffer)throw new Error('Choose an audio file first');const start=Number(document.querySelector('#audStart').value),end=Number(document.querySelector('#audEnd').value);if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>audBuffer.duration||end<=start)throw new Error('Set a valid start and end time within the audio duration');const blob=encodeWav(audBuffer,start,end,document.querySelector('#audNormalize').checked,document.querySelector('#audFadeIn').checked,document.querySelector('#audFadeOut').checked);if(audUrl)URL.revokeObjectURL(audUrl);audUrl=URL.createObjectURL(blob);const a=document.querySelector('#audDownload');a.href=audUrl;a.hidden=false;const p=document.querySelector('#audPreview');p.src=audUrl;p.style.display='block';audStatus.textContent='PASS — edited WAV exported ('+Math.round(blob.size/1024)+' KB).';}catch(err){audStatus.textContent='FAIL — '+(err?.message||String(err));}});
+let mocapTask=null,mocapBusy=false;
+const mocapStatus=document.querySelector('#mocapStatus');
+document.querySelector('#mocapRun').addEventListener('click',async()=>{
+ const file=document.querySelector('#mocapInput').files[0],button=document.querySelector('#mocapRun');if(!file){mocapStatus.textContent='Choose a video first.';return}if(mocapBusy)return;mocapBusy=true;button.disabled=true;
+ try{
+  const video=document.querySelector('#mocapVideo');video.src=URL.createObjectURL(file);video.style.display='block';await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error('Video could not be decoded'));});
+  if(!mocapTask){mocapStatus.textContent='Loading MediaPipe pose model…';const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/vision_bundle.mjs');const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm');const model='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';try{mocapTask=await vision.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numPoses:1});}catch(e){mocapTask=await vision.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numPoses:1});}}
+  const fps=Number(document.querySelector('#mocapRate').value),step=1000/fps,total=Math.min(20,Math.max(1,Math.ceil(video.duration*fps))),rows=['frame,timestamp_ms,landmark,x,y,z,visibility'];const canvas=document.querySelector('#mocapCanvas'),cx=canvas.getContext('2d');canvas.style.display='block';canvas.width=320;canvas.height=240;
+  for(let i=0;i<total;i++){const ms=Math.min(video.duration*1000-1,i*step);video.currentTime=ms/1000;await new Promise(resolve=>{if(video.seeking){video.onseeked=resolve}else resolve()});const result=mocapTask.detectForVideo(video,Math.round(ms));const points=result.landmarks?.[0]||[];for(let k=0;k<points.length;k++){const p=points[k];rows.push([i,Math.round(ms),k,p.x,p.y,p.z,p.visibility??''].join(','));}cx.clearRect(0,0,320,240);cx.drawImage(video,0,0,320,240);cx.fillStyle='#76a9ff';for(const p of points){cx.beginPath();cx.arc(p.x*320,p.y*240,2.5,0,Math.PI*2);cx.fill();}mocapStatus.textContent='Analyzed '+(i+1)+' / '+total+' frames; '+points.length+' landmarks.';}
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'}),url=URL.createObjectURL(blob),link=document.querySelector('#mocapDownload');link.href=url;link.hidden=false;mocapStatus.textContent='PASS — captured '+total+' video frames; CSV contains '+(rows.length-1)+' landmark rows.';
+ }catch(e){mocapStatus.textContent='FAIL — '+(e?.message||String(e));}finally{mocapBusy=false;button.disabled=false;}
 });
 </script>
 </body></html>
