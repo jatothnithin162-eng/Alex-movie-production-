@@ -81,6 +81,15 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
   <p id="koStatus" class="muted" aria-live="polite">Model not loaded.</p>
   <audio id="koAudio" controls style="width:100%;display:none"></audio>
  </div>
+ <div class="section panel">
+  <h3>6. Piper — Local neural voice generator</h3>
+  <p class="muted">Generate speech with Piper ONNX voice models in this browser. The first run downloads a voice model and runtime files; processing is local after download.</p>
+  <textarea id="piText" rows="4" style="width:100%;background:var(--panel2);color:var(--silver);border:1px solid var(--line);border-radius:9px;padding:10px">Hello! This is a Piper text to speech test inside Alex Movie Production.</textarea>
+  <div class="filters"><select id="piVoice"><option value="en_US-hfc_female-medium">English US — Female</option><option value="en_US-hfc_male-medium">English US — Male</option><option value="en_US-lessac-medium">English US — Lessac</option><option value="en_GB-alan-medium">English UK — Alan</option></select></div>
+  <div class="actions"><button id="piGenerate" class="primary" type="button">Generate Piper speech</button></div>
+  <p id="piStatus" class="muted" aria-live="polite">Piper runtime not loaded.</p>
+  <audio id="piAudio" controls style="width:100%;display:none"></audio>
+ </div>
  <div class="notice"><b>Test rule:</b> A successful demo confirms only that the browser integration works. It does not mean the desktop application, AI model, GPU rendering or full tool features are hosted on GitHub Pages.</div>
 </section>
 <section id="workflow" class="view section" hidden><h2>Recommended production pipeline</h2><p class="muted">Start small: create a 30–60 second proof-of-concept before attempting a full feature film.</p>
@@ -180,7 +189,7 @@ const data=[
 ];
 const categories=[...new Set(data.map(x=>x[1]))].sort();const cat=document.querySelector('#category');categories.forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;cat.append(o)});
 document.querySelector('#toolCount').textContent=data.length;
-function render(){const q=document.querySelector('#search').value.toLowerCase(),c=cat.value,l=document.querySelector('#license').value;const items=data.filter(x=>(c==='all'||x[1]===c)&&(l==='all'||x[5]===l)&&x.join(' ').toLowerCase().includes(q));document.querySelector('#shown').textContent=items.length+' shown';document.querySelector('#tools').innerHTML=items.map(x=>{const ready=['Three.js','Video.js','FFmpeg','Whisper','Kokoro TTS'].includes(x[0]);return '<article class="tool"><div class="muted" style="font-size:11px">'+x[1]+'</div><h3>'+x[0]+'</h3><div class="meta"><span class="tag '+(x[5]==='tier'?'':'open')+'">'+x[2]+'</span><span class="tag">'+(ready?'In-site test workspace':'Integration pending')+'</span></div><p>'+x[3]+'</p><div class="actions">'+(ready?'<button class="primary" type="button" data-open-tool="tooltest">Open in Alex Studio</button>':'<button type="button" disabled aria-disabled="true">In-site workspace not ready</button>')+'</div></article>'}).join('')||'<p class="muted">No matching tools. Try another search.</p>'}
+function render(){const q=document.querySelector('#search').value.toLowerCase(),c=cat.value,l=document.querySelector('#license').value;const items=data.filter(x=>(c==='all'||x[1]===c)&&(l==='all'||x[5]===l)&&x.join(' ').toLowerCase().includes(q));document.querySelector('#shown').textContent=items.length+' shown';document.querySelector('#tools').innerHTML=items.map(x=>{const ready=['Three.js','Video.js','FFmpeg','Whisper','Kokoro TTS','Piper'].includes(x[0]);return '<article class="tool"><div class="muted" style="font-size:11px">'+x[1]+'</div><h3>'+x[0]+'</h3><div class="meta"><span class="tag '+(x[5]==='tier'?'':'open')+'">'+x[2]+'</span><span class="tag">'+(ready?'In-site test workspace':'Integration pending')+'</span></div><p>'+x[3]+'</p><div class="actions">'+(ready?'<button class="primary" type="button" data-open-tool="tooltest">Open in Alex Studio</button>':'<button type="button" disabled aria-disabled="true">In-site workspace not ready</button>')+'</div></article>'}).join('')||'<p class="muted">No matching tools. Try another search.</p>'}
 document.querySelector('#search').addEventListener('input',render);cat.addEventListener('change',render);document.querySelector('#license').addEventListener('change',render);document.querySelector('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-open-tool]');if(b)show(b.dataset.openTool)});render();
 function show(id){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==id);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.target===id));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.target)));
@@ -308,6 +317,26 @@ document.querySelector('#koGenerate').addEventListener('click',async()=>{
   const player=document.querySelector('#koAudio');player.src=koUrl;player.style.display='block';await player.play();
   koStatus.textContent='PASS — Kokoro generated audio ('+Math.round(blob.size/1024)+' KB).';
  }catch(e){koStatus.textContent='FAIL — '+(e?.message||String(e));}finally{koBusy=false;b.disabled=false;}
+});
+</script>
+<script type="module">
+let piperModule=null,piBusy=false,piUrl=null;
+const piStatus=document.querySelector('#piStatus');
+document.querySelector('#piGenerate').addEventListener('click',async()=>{
+ const text=document.querySelector('#piText').value.trim(),voiceId=document.querySelector('#piVoice').value,b=document.querySelector('#piGenerate');
+ if(!text){piStatus.textContent='Enter text first.';return}if(piBusy)return;
+ piBusy=true;b.disabled=true;piStatus.textContent='Loading Piper runtime and voice model…';
+ try{
+  if(!piperModule){
+   piperModule=await import('https://esm.sh/@mintplex-labs/piper-tts-web@1.0.3?bundle');
+  }
+  const wasmBase='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
+  const wav=await piperModule.predict({text,voiceId},p=>{if(p?.loaded!=null&&p?.total)piStatus.textContent='Downloading voice model: '+Math.round(p.loaded/p.total*100)+'%';});
+  if(!(wav instanceof Blob)||!wav.size)throw new Error('Piper returned no audio');
+  if(piUrl)URL.revokeObjectURL(piUrl);piUrl=URL.createObjectURL(wav);
+  const player=document.querySelector('#piAudio');player.src=piUrl;player.style.display='block';await player.play();
+  piStatus.textContent='PASS — Piper generated audio ('+Math.round(wav.size/1024)+' KB).';
+ }catch(e){piStatus.textContent='FAIL — '+(e?.message||String(e));}finally{piBusy=false;b.disabled=false;}
 });
 </script>
 </body></html>
