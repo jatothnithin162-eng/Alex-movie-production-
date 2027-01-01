@@ -236,8 +236,8 @@ document.querySelector('#ffLoad').addEventListener('click',async()=>{
   const [{FFmpeg},{toBlobURL}]=await Promise.all([import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/+esm'),import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/+esm')]);
   ffmpeg=new FFmpeg();const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
   ffmpeg.on('log',({message})=>{if(message)ffStatus.textContent=message.slice(-220)});
-  const workerURL='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js';
-  await ffmpeg.load({classWorkerURL:await toBlobURL(workerURL,'text/javascript'),coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+  const workerURL=new URL('./vendor/ffmpeg-worker/worker.js',location.href).href;
+  await ffmpeg.load({classWorkerURL:workerURL,coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
   document.querySelector('#ffConvert').disabled=false;ffStatus.textContent='READY — FFmpeg engine loaded in this browser.';
  }catch(e){ffStatus.textContent='FAIL — '+(e?.message||String(e));b.disabled=false;}
 });
