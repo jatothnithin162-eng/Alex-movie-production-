@@ -191,13 +191,21 @@ try{
 window.addEventListener('load',()=>{
  const status=document.querySelector('#videoStatus');
  const player=document.querySelector('#alexSampleVideo');
- if(customElements.get('video-player') && customElements.get('video-skin')){
-  status.textContent='PASS — Video.js player components loaded. Press Play to verify sample playback.';
- }else{
-  status.textContent='FAIL — Video.js components did not load. Check internet/CDN access.';
- }
- player.addEventListener('playing',()=>status.textContent='PASS — Video.js sample video is playing.');
- player.addEventListener('error',()=>status.textContent='FAIL — Player loaded, but sample media could not play.');
+ const deadline=Date.now()+10000;
+ const checkComponents=()=>{
+  if(customElements.get('video-player') && customElements.get('video-skin')){
+   status.textContent='READY — Video.js player loaded. Press Play; playback will be marked PASS only after the sample starts.';
+  }else if(Date.now()<deadline){
+   setTimeout(checkComponents,250);
+  }else{
+   status.textContent='FAIL — Video.js components did not register. Check internet/CDN access.';
+  }
+ };
+ checkComponents();
+ player.addEventListener('loadedmetadata',()=>{status.textContent='READY — Sample video metadata loaded. Press Play to complete the playback test.';});
+ player.addEventListener('canplay',()=>{status.textContent='READY — Sample video can play. Press Play to verify playback.';});
+ player.addEventListener('playing',()=>status.textContent='PASS — Video.js sample video is actively playing.');
+ player.addEventListener('error',()=>status.textContent='FAIL — Sample media could not load or play. Check network access and media URL.');
 });
 </script>
 </body></html>
