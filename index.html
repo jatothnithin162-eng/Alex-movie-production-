@@ -285,8 +285,14 @@ document.querySelector('#koLoad').addEventListener('click',async()=>{
  const b=document.querySelector('#koLoad');b.disabled=true;koStatus.textContent='Loading Kokoro runtime and model weights. This may take several minutes…';
  try{
   const {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
-  const device=('gpu' in navigator)?'webgpu':'wasm';
-  kokoro=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:device==='webgpu'?'fp32':'q8',device});
+  let device='wasm';
+  try{const adapter=await navigator.gpu?.requestAdapter();if(adapter)device='webgpu';}catch(e){}
+  try{
+   kokoro=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:device==='webgpu'?'fp32':'q8',device});
+  }catch(firstError){
+   if(device!=='webgpu')throw firstError;
+   device='wasm';kokoro=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'});
+  }
   document.querySelector('#koGenerate').disabled=false;
   koStatus.textContent='READY — Kokoro model loaded in this browser ('+device+').';
  }catch(e){koStatus.textContent='FAIL — '+(e?.message||String(e));b.disabled=false;}
