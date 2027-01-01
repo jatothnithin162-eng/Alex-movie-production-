@@ -34,7 +34,7 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 <div class="grid" id="tools"></div></section>
 
 <section id="tooltest" class="view section" hidden>
-<h2>Tool Lab — Batch 2 (6 tools)</h2>
+<h2>Tool Lab — Batch 3 (8 tools)</h2>
 <p class="muted">These tools open and run inside this Alex Studio page. Model weights and browser libraries download on first use; inference runs locally in the browser.</p>
 <div class="two">
 <div class="panel">
@@ -89,6 +89,26 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
   <div class="actions"><button id="piGenerate" class="primary" type="button">Generate Piper speech</button></div>
   <p id="piStatus" class="muted" aria-live="polite">Piper runtime not loaded.</p>
   <audio id="piAudio" controls style="width:100%;display:none"></audio>
+ </div>
+ <div class="two" style="margin-top:18px">
+  <div class="panel">
+   <h3>7. RIFE — AI frame interpolation</h3>
+   <p class="muted">Upload two consecutive frames. RIFE generates a new middle frame locally using an open MIT-licensed ONNX model. This first workspace tests frame interpolation, not full-video export.</p>
+   <label>First frame <input id="rifeA" type="file" accept="image/*"></label>
+   <label style="display:block;margin-top:8px">Second frame <input id="rifeB" type="file" accept="image/*"></label>
+   <button id="rifeRun" class="primary" type="button" style="margin-top:12px">Interpolate middle frame</button>
+   <p id="rifeStatus" class="muted" aria-live="polite">RIFE model not loaded.</p>
+   <canvas id="rifeOutput" style="display:none;width:100%;height:auto;background:#080c13;border-radius:10px"></canvas>
+   <a id="rifeDownload" hidden download="alex-rife-interpolated.png">Download interpolated frame</a>
+  </div>
+  <div class="panel">
+   <h3>8. AudioCraft / MusicGen — AI music generator</h3>
+   <p class="muted">Generate a short instrumental from a text prompt using the open MusicGen-small model in your browser. First download is about 656 MB; CPU/WASM generation can be slow and may exceed phone memory.</p>
+   <textarea id="mgPrompt" rows="3" style="width:100%;background:var(--panel2);color:var(--silver);border:1px solid var(--line);border-radius:9px;padding:10px">Cinematic orchestral background music, emotional strings, slow build, no vocals</textarea>
+   <button id="mgGenerate" class="primary" type="button" style="margin-top:10px">Load model and generate music</button>
+   <p id="mgStatus" class="muted" aria-live="polite">MusicGen model not loaded.</p>
+   <audio id="mgAudio" controls style="width:100%;display:none"></audio>
+  </div>
  </div>
  <div class="notice"><b>Test rule:</b> A successful demo confirms only that the browser integration works. It does not mean the desktop application, AI model, GPU rendering or full tool features are hosted on GitHub Pages.</div>
 </section>
@@ -189,7 +209,7 @@ const data=[
 ];
 const categories=[...new Set(data.map(x=>x[1]))].sort();const cat=document.querySelector('#category');categories.forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;cat.append(o)});
 document.querySelector('#toolCount').textContent=data.length;
-function render(){const q=document.querySelector('#search').value.toLowerCase(),c=cat.value,l=document.querySelector('#license').value;const items=data.filter(x=>(c==='all'||x[1]===c)&&(l==='all'||x[5]===l)&&x.join(' ').toLowerCase().includes(q));document.querySelector('#shown').textContent=items.length+' shown';document.querySelector('#tools').innerHTML=items.map(x=>{const ready=['Three.js','Video.js','FFmpeg','Whisper','Kokoro TTS','Piper'].includes(x[0]);return '<article class="tool"><div class="muted" style="font-size:11px">'+x[1]+'</div><h3>'+x[0]+'</h3><div class="meta"><span class="tag '+(x[5]==='tier'?'':'open')+'">'+x[2]+'</span><span class="tag">'+(ready?'In-site test workspace':'Integration pending')+'</span></div><p>'+x[3]+'</p><div class="actions">'+(ready?'<button class="primary" type="button" data-open-tool="tooltest">Open in Alex Studio</button>':'<button type="button" disabled aria-disabled="true">In-site workspace not ready</button>')+'</div></article>'}).join('')||'<p class="muted">No matching tools. Try another search.</p>'}
+function render(){const q=document.querySelector('#search').value.toLowerCase(),c=cat.value,l=document.querySelector('#license').value;const items=data.filter(x=>(c==='all'||x[1]===c)&&(l==='all'||x[5]===l)&&x.join(' ').toLowerCase().includes(q));document.querySelector('#shown').textContent=items.length+' shown';document.querySelector('#tools').innerHTML=items.map(x=>{const ready=['Three.js','Video.js','FFmpeg','Whisper','Kokoro TTS','Piper','RIFE','AudioCraft / MusicGen'].includes(x[0]);return '<article class="tool"><div class="muted" style="font-size:11px">'+x[1]+'</div><h3>'+x[0]+'</h3><div class="meta"><span class="tag '+(x[5]==='tier'?'':'open')+'">'+x[2]+'</span><span class="tag">'+(ready?'In-site test workspace':'Integration pending')+'</span></div><p>'+x[3]+'</p><div class="actions">'+(ready?'<button class="primary" type="button" data-open-tool="tooltest">Open in Alex Studio</button>':'<button type="button" disabled aria-disabled="true">In-site workspace not ready</button>')+'</div></article>'}).join('')||'<p class="muted">No matching tools. Try another search.</p>'}
 document.querySelector('#search').addEventListener('input',render);cat.addEventListener('change',render);document.querySelector('#license').addEventListener('change',render);document.querySelector('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-open-tool]');if(b)show(b.dataset.openTool)});render();
 function show(id){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==id);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.target===id));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.target)));
@@ -338,6 +358,74 @@ document.querySelector('#piGenerate').addEventListener('click',async()=>{
   const player=document.querySelector('#piAudio');player.src=piUrl;player.style.display='block';await player.play();
   piStatus.textContent='PASS — Piper generated audio ('+Math.round(wav.size/1024)+' KB).';
  }catch(e){piStatus.textContent='FAIL — '+(e?.message||String(e));}finally{piBusy=false;b.disabled=false;}
+});
+</script>
+<script type="module">
+let rifeSession=null,rifeBusy=false,rifeModelLoading=false;
+const rifeStatus=document.querySelector('#rifeStatus');
+async function loadRife(){
+ if(rifeSession)return rifeSession;if(rifeModelLoading)throw new Error('RIFE is already loading');rifeModelLoading=true;
+ try{
+  const ort=await import('https://esm.sh/onnxruntime-web@1.23.0');
+  ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/dist/';
+  rifeStatus.textContent='Downloading RIFE v4.17-lite model (about 10.6 MB)…';
+  const model='https://huggingface.co/archgod94/tellcue-models/resolve/7ce197086e2a6c8b5993b69e6847fd99b00785f4/rife-v4.17-lite.onnx?download=true';
+  rifeSession=await ort.InferenceSession.create(model,{executionProviders:['wasm']});
+  rifeSession._ort=ort;return rifeSession;
+ }finally{rifeModelLoading=false;}
+}
+function imageTensor(imageData,w,h,ort){
+ const src=imageData.data,out=new Float32Array(3*w*h);
+ for(let i=0;i<w*h;i++){out[i]=src[i*4]/255;out[w*h+i]=src[i*4+1]/255;out[2*w*h+i]=src[i*4+2]/255;}
+ return new ort.Tensor('float32',out,[1,3,h,w]);
+}
+async function readFrame(file){const bmp=await createImageBitmap(file);return bmp;}
+document.querySelector('#rifeRun').addEventListener('click',async()=>{
+ const a=document.querySelector('#rifeA').files[0],b=document.querySelector('#rifeB').files[0],button=document.querySelector('#rifeRun');
+ if(!a||!b){rifeStatus.textContent='Choose both first and second frame images.';return}if(rifeBusy)return;rifeBusy=true;button.disabled=true;
+ try{
+  const session=await loadRife(),ort=session._ort,ia=await readFrame(a),ib=await readFrame(b);
+  const ratio=Math.min(1,256/Math.max(ia.width,ia.height),256/Math.max(ib.width,ib.height));
+  const w=Math.max(32,Math.floor(Math.min(256,Math.round(Math.min(ia.width,ib.width)*ratio))/32)*32);
+  const h=Math.max(32,Math.floor(Math.min(256,Math.round(Math.min(ia.height,ib.height)*ratio))/32)*32);
+  const makeData=img=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,w,h);return cx.getImageData(0,0,w,h)};
+  const t0=imageTensor(makeData(ia),w,h,ort),t1=imageTensor(makeData(ib),w,h,ort);
+  rifeStatus.textContent='Running RIFE inference locally…';
+  const result=await session.run({img0:t0,img1:t1,timestep:new ort.Tensor('float32',new Float32Array([0.5]),[1]),scale:new ort.Tensor('float32',new Float32Array([1]),[1])});
+  const out=result.out||result[Object.keys(result)[0]],pixels=new Uint8ClampedArray(w*h*4);
+  for(let i=0;i<w*h;i++){pixels[i*4]=Math.max(0,Math.min(255,out.data[i]*255));pixels[i*4+1]=Math.max(0,Math.min(255,out.data[w*h+i]*255));pixels[i*4+2]=Math.max(0,Math.min(255,out.data[2*w*h+i]*255));pixels[i*4+3]=255;}
+  const canvas=document.querySelector('#rifeOutput');canvas.width=w;canvas.height=h;canvas.getContext('2d').putImageData(new ImageData(pixels,w,h),0,0);canvas.style.display='block';
+  const link=document.querySelector('#rifeDownload');link.href=canvas.toDataURL('image/png');link.hidden=false;
+  rifeStatus.textContent='PASS — RIFE generated a '+w+'×'+h+' interpolated middle frame.';
+ }catch(e){rifeStatus.textContent='FAIL — '+(e?.message||String(e));}finally{rifeBusy=false;button.disabled=false;}
+});
+let mgModel=null,mgTokenizer=null,mgBusy=false,mgUrl=null;
+function wavBlob(samples,sampleRate){
+ const buffer=new ArrayBuffer(44+samples.length*2),view=new DataView(buffer);
+ const write=(offset,s)=>{for(let i=0;i<s.length;i++)view.setUint8(offset+i,s.charCodeAt(i));};
+ write(0,'RIFF');view.setUint32(4,36+samples.length*2,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,samples.length*2,true);
+ for(let i=0;i<samples.length;i++){const s=Math.max(-1,Math.min(1,samples[i]));view.setInt16(44+i*2,s<0?s*32768:s*32767,true);}
+ return new Blob([buffer],{type:'audio/wav'});
+}
+document.querySelector('#mgGenerate').addEventListener('click',async()=>{
+ const prompt=document.querySelector('#mgPrompt').value.trim(),button=document.querySelector('#mgGenerate'),status=document.querySelector('#mgStatus');
+ if(!prompt){status.textContent='Enter a music prompt first.';return}if(mgBusy)return;mgBusy=true;button.disabled=true;
+ try{
+  if(!mgModel||!mgTokenizer){
+   status.textContent='Loading MusicGen-small (about 656 MB); this may take several minutes…';
+   const {AutoTokenizer,MusicgenForConditionalGeneration}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+   const id='Xenova/musicgen-small';
+   mgTokenizer=await AutoTokenizer.from_pretrained(id,{progress_callback:p=>{if(p.status==='progress')status.textContent='Tokenizer download: '+Math.round(p.progress||0)+'%';}});
+   mgModel=await MusicgenForConditionalGeneration.from_pretrained(id,{dtype:{text_encoder:'q8',decoder_model_merged:'q8',encodec_decode:'fp32'},device:'wasm',progress_callback:p=>{if(p.status==='progress')status.textContent='Music model download: '+Math.round(p.progress||0)+'%';}});
+  }
+  status.textContent='Generating music locally…';
+  const inputs=mgTokenizer(prompt);
+  const audio=await mgModel.generate({...inputs,max_new_tokens:128,guidance_scale:3,temperature:1});
+  const blob=wavBlob(audio.data,mgModel.config.audio_encoder.sampling_rate);
+  if(mgUrl)URL.revokeObjectURL(mgUrl);mgUrl=URL.createObjectURL(blob);
+  const player=document.querySelector('#mgAudio');player.src=mgUrl;player.style.display='block';await player.play();
+  status.textContent='PASS — MusicGen generated '+Math.round(blob.size/1024)+' KB of audio.';
+ }catch(e){status.textContent='FAIL — '+(e?.message||String(e));}finally{mgBusy=false;button.disabled=false;}
 });
 </script>
 </body></html>
