@@ -21,7 +21,7 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 </style></head>
 <body>
 <header><div class="brand"><div class="mark">AX</div><div><h1>ALEX MOVIE PRODUCTION</h1><div class="sub">Independent filmmaking • AI tools • Open workflows</div></div></div>
-<nav><button class="tab active" data-target="studio">Studio Home</button><button class="tab" data-target="library">Tools Library</button><button class="tab" data-target="workflow">Production Workflow</button><button class="tab" data-target="release">Release & Cleanup</button><button class="tab" data-target="about">Free-First Policy</button></nav></header>
+<nav><button class="tab active" data-target="studio">Studio Home</button><button class="tab" data-target="library">Tools Library</button><button class="tab" data-target="workflow">Production Workflow</button><button class="tab" data-target="release">Release & Cleanup</button><button class="tab" data-target="storage">Storage Manager</button><button class="tab" data-target="about">Free-First Policy</button></nav></header>
 <main class="wrap">
 <section id="studio" class="view">
 <div class="hero"><div><div class="tag open">PROJECT STARTED · PHASE 1</div><h2>From story idea to finished film.</h2><p>Plan a film, explore production tools, organize assets and build a repeatable workflow. This first release is a GitHub Pages dashboard and tools directory. It does not pretend that a static website can run heavy AI video models by itself.</p><button class="primary" onclick="show('library')">Explore tools</button> <button onclick="show('workflow')">View workflow</button></div><div class="stat"><strong id="toolCount">0</strong><span class="muted">curated tools and models</span><p class="muted">No paid plans • Local/free software • Open projects</p></div></div>
@@ -57,6 +57,34 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 <div class="section panel">
 <h3>Saved release plans</h3><div id="releasePlans" class="muted">No release plans saved in this browser yet.</div>
 <p class="muted">This first version saves release-plan details in this browser only. Direct publishing to YouTube / Instagram and deleting real cloud files are not connected yet; those require platform authorization and a connected storage service.</p>
+</div>
+</section>
+<section id="storage" class="view section" hidden>
+<h2>Movie Project Storage Manager</h2>
+<p class="muted">Organize the storage plan for feature films, songs, raw footage, edits and final masters.</p>
+<div class="two">
+<div class="panel">
+<h3>Storage provider</h3>
+<p><b>TeraBox — planned integration</b></p>
+<p class="muted">TeraBox advertises an official integration platform for account linking, file management, transfer and sharing. API access requires its integration documentation and application credentials; this website is not connected yet.</p>
+<a href="https://www.terabox.com/integrations" target="_blank" rel="noopener noreferrer">TeraBox official integration information ↗</a>
+<div class="notice" style="margin-top:14px">No storage is connected yet. Do not upload your only copy or delete source files based on this page.</div>
+</div>
+<div class="panel">
+<h3>Project storage estimate</h3>
+<label for="storageProject">Project / movie name</label><br><input id="storageProject" placeholder="e.g. My First Feature Film" style="width:100%;margin:6px 0 12px;padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--silver)">
+<label for="storageGB">Estimated storage needed (GB)</label><br><input id="storageGB" type="number" min="1" step="1" placeholder="e.g. 500" style="width:100%;margin:6px 0 12px;padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--silver)">
+<button class="primary" id="saveStorageProject">Save project estimate</button>
+<p id="storageMessage" class="muted" aria-live="polite"></p>
+</div>
+</div>
+<div class="section panel">
+<h3>Saved project estimates</h3><div id="storageProjects" class="muted">No storage estimates saved in this browser.</div>
+<p class="muted">These are planning records only, saved in this browser. They do not represent uploaded files or real cloud capacity.</p>
+</div>
+<div class="section panel">
+<h3>Safe cleanup rule</h3>
+<ul class="list"><li>Publish the final movie to each selected platform.</li><li>Verify each public link and play the uploaded video.</li><li>Keep one master copy plus one separate backup.</li><li>Delete temporary renders only after backup verification.</li><li>Delete cloud files only after the connected provider confirms the exact files were removed.</li></ul>
 </div>
 </section>
 <section id="about" class="view section" hidden><h2>Completely free production policy</h2><div class="panel"><p>Only tools that can be used without a paid subscription or paid plan are listed. Hosted services with limited free credits, quotas or paid upgrades are excluded. Each included project still has its own license and hardware requirements:</p><ul class="list"><li><b>Open-source / open weights:</b> code or model weights are available, subject to each license.</li><li><b>Free software:</b> no software fee, but may not be open-source.</li></ul><p>Before commercial release, verify model, dataset, music, font, stock-asset and voice licenses individually. Tool inclusion is not a guarantee of commercial rights.</p></div></section>
@@ -111,4 +139,9 @@ function drawPlans(){const el=document.querySelector('#releasePlans');const plan
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.querySelector('#saveRelease').addEventListener('click',()=>{const title=document.querySelector('#releaseTitle').value.trim();const date=document.querySelector('#releaseDate').value;const platforms=[...document.querySelectorAll('.platforms input:checked')].map(x=>x.value);if(!title||!platforms.length){document.querySelector('#releaseMessage').textContent='Enter a project title and select at least one platform.';return}const plans=readPlans();plans.push({title,date,platforms,createdAt:new Date().toISOString()});localStorage.setItem(releaseKey,JSON.stringify(plans));document.querySelector('#releaseMessage').textContent='Release plan saved in this browser.';drawPlans()});
 drawPlans();
+const storageKey='alexMovieStorageProjectsV1';
+function readStorageProjects(){try{return JSON.parse(localStorage.getItem(storageKey)||'[]')}catch(e){return []}}
+function drawStorageProjects(){const el=document.querySelector('#storageProjects');const rows=readStorageProjects();if(!rows.length){el.textContent='No storage estimates saved in this browser.';return}el.innerHTML=rows.map((p,i)=>'<div class="step" style="margin:10px 0"><b>PROJECT '+(i+1)+'</b><h3>'+escapeHtml(p.name)+'</h3><p>Estimated capacity: '+p.gb+' GB</p></div>').join('')}
+document.querySelector('#saveStorageProject').addEventListener('click',()=>{const name=document.querySelector('#storageProject').value.trim();const gb=Number(document.querySelector('#storageGB').value);const msg=document.querySelector('#storageMessage');if(!name||!Number.isFinite(gb)||gb<1){msg.textContent='Enter a project name and a storage estimate of at least 1 GB.';return}const rows=readStorageProjects();rows.push({name,gb,createdAt:new Date().toISOString()});localStorage.setItem(storageKey,JSON.stringify(rows));msg.textContent='Project estimate saved on this browser.';drawStorageProjects()});
+drawStorageProjects();
 </script></body></html>
