@@ -52,7 +52,27 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 <p id="videoStatus" class="muted" aria-live="polite">Loading Video.js player…</p>
 </div>
 </div>
-<div class="notice"><b>Test rule:</b> A successful demo confirms only that the browser integration works. It does not mean the desktop application, AI model, GPU rendering or full tool features are hosted on GitHub Pages.</div>
+<div class="two" style="margin-top:18px">
+ <div class="panel">
+  <h3>3. FFmpeg — In-browser media converter</h3>
+  <p class="muted">Choose a short video/audio file, load the free WebAssembly engine, convert it locally in this browser, then download the output. Large files may exceed phone memory.</p>
+  <input id="ffInput" type="file" accept="video/*,audio/*">
+  <div class="actions"><button id="ffLoad" class="primary" type="button">Load FFmpeg engine</button><button id="ffConvert" type="button" disabled>Convert to MP4</button></div>
+  <p id="ffStatus" class="muted" aria-live="polite">Engine not loaded.</p>
+  <a id="ffDownload" hidden download="alex-converted.mp4">Download converted file</a>
+  <video id="ffPreview" controls playsinline style="display:none;width:100%;margin-top:10px"></video>
+ </div>
+ <div class="panel">
+  <h3>4. Whisper — In-browser transcription</h3>
+  <p class="muted">Select a speech recording. Whisper tiny downloads once and runs locally in your browser; first setup can be large and slow on phones.</p>
+  <input id="whInput" type="file" accept="audio/*,video/*">
+  <div class="actions"><button id="whRun" class="primary" type="button">Transcribe recording</button></div>
+  <p id="whStatus" class="muted" aria-live="polite">Model not loaded.</p>
+  <textarea id="whOutput" rows="6" placeholder="Transcript will appear here…" style="width:100%;margin-top:8px"></textarea>
+  <button id="whCopy" type="button">Copy transcript</button>
+ </div>
+ </div>
+ <div class="notice"><b>Test rule:</b> A successful demo confirms only that the browser integration works. It does not mean the desktop application, AI model, GPU rendering or full tool features are hosted on GitHub Pages.</div>
 </section>
 <section id="workflow" class="view section" hidden><h2>Recommended production pipeline</h2><p class="muted">Start small: create a 30–60 second proof-of-concept before attempting a full feature film.</p>
 <div class="workflow"><div class="step"><b>STEP 1</b><h3>Pre-production</h3><p>Write a short script, break it into scenes, prepare character descriptions and a shot list.</p></div><div class="step"><b>STEP 2</b><h3>Visual development</h3><p>Use Blender/GIMP/Krita for designs; ComfyUI with a compatible image model for concept art.</p></div><div class="step"><b>STEP 3</b><h3>Generate / capture</h3><p>Use local video models only when suitable hardware is available. Otherwise record footage or animate in Blender.</p></div><div class="step"><b>STEP 4</b><h3>Dialogue & sound</h3><p>Record voices or use local TTS. Use Audacity for cleanup and mixing; check voice/model licenses.</p></div><div class="step"><b>STEP 5</b><h3>Edit & composite</h3><p>Assemble in Kdenlive, Shotcut or Blender. Use Natron for node-based compositing.</p></div><div class="step"><b>STEP 6</b><h3>Review & export</h3><p>Check continuity, subtitles, sound levels, credits and rights before exporting.</p></div></div>
@@ -207,5 +227,45 @@ window.addEventListener('load',()=>{
  player.addEventListener('playing',()=>status.textContent='PASS — Video.js sample video is actively playing.');
  player.addEventListener('error',()=>status.textContent='FAIL — Sample media could not load or play. Check network access and media URL.');
 });
+</script>
+<script type="module">
+const ffStatus=document.querySelector('#ffStatus');let ffmpeg=null,ffmpegBusy=false,ffOutUrl=null;
+document.querySelector('#ffLoad').addEventListener('click',async()=>{
+ const b=document.querySelector('#ffLoad');b.disabled=true;ffStatus.textContent='Loading FFmpeg WebAssembly engine (large download)…';
+ try{
+  const [{FFmpeg},{toBlobURL}]=await Promise.all([import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/+esm'),import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/+esm')]);
+  ffmpeg=new FFmpeg();const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+  ffmpeg.on('log',({message})=>{if(message)ffStatus.textContent=message.slice(-220)});
+  await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+  document.querySelector('#ffConvert').disabled=false;ffStatus.textContent='READY — FFmpeg engine loaded in this browser.';
+ }catch(e){ffStatus.textContent='FAIL — '+(e?.message||String(e));b.disabled=false;}
+});
+document.querySelector('#ffConvert').addEventListener('click',async()=>{
+ const file=document.querySelector('#ffInput').files[0],b=document.querySelector('#ffConvert');if(!file){ffStatus.textContent='Choose a media file first.';return}if(ffmpegBusy)return;
+ ffmpegBusy=true;b.disabled=true;ffStatus.textContent='Converting locally…';
+ try{
+  const ext=(file.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').toLowerCase()||'bin',input='input.'+ext,output='alex-output.mp4';
+  await ffmpeg.writeFile(input,new Uint8Array(await file.arrayBuffer()));const code=await ffmpeg.exec(['-i',input,'-y',output]);if(code!==0)throw new Error('FFmpeg exited with code '+code);
+  const data=await ffmpeg.readFile(output);if(!data||!data.length)throw new Error('No output file was created');
+  if(ffOutUrl)URL.revokeObjectURL(ffOutUrl);ffOutUrl=URL.createObjectURL(new Blob([data.buffer],{type:'video/mp4'}));
+  const a=document.querySelector('#ffDownload');a.href=ffOutUrl;a.hidden=false;const v=document.querySelector('#ffPreview');v.src=ffOutUrl;v.style.display='block';
+  ffStatus.textContent='PASS — converted file created ('+Math.round(data.length/1024)+' KB).';
+ }catch(e){ffStatus.textContent='FAIL — '+(e?.message||String(e));}finally{ffmpegBusy=false;b.disabled=false;}
+});
+let asr=null,asrBusy=false;const whStatus=document.querySelector('#whStatus');
+document.querySelector('#whRun').addEventListener('click',async()=>{
+ const file=document.querySelector('#whInput').files[0],b=document.querySelector('#whRun');if(!file){whStatus.textContent='Choose an audio or video file first.';return}if(asrBusy)return;
+ asrBusy=true;b.disabled=true;whStatus.textContent='Loading Whisper tiny model; first download may take time…';
+ try{
+  if(!asr){const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');env.allowLocalModels=false;env.useBrowserCache=true;
+   asr=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{progress_callback:p=>{if(p.status)whStatus.textContent='Model: '+p.status+(p.progress?(' '+Math.round(p.progress)+'%'):'')}});}
+  whStatus.textContent='Preparing audio for transcription…';const raw=await file.arrayBuffer(),ctx=new AudioContext(),decoded=await ctx.decodeAudioData(raw);
+  const frames=Math.ceil(decoded.duration*16000),offline=new OfflineAudioContext(1,frames,16000),source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start(0);
+  const converted=await offline.startRendering(),samples=converted.getChannelData(0);await ctx.close();
+  const result=await asr(samples,{sampling_rate:16000,chunk_length_s:30,return_timestamps:false}),transcript=typeof result==='string'?result:result.text||'';
+  if(!transcript.trim())throw new Error('No speech transcript returned');document.querySelector('#whOutput').value=transcript;whStatus.textContent='PASS — transcription completed in this browser.';
+ }catch(e){whStatus.textContent='FAIL — '+(e?.message||String(e));}finally{asrBusy=false;b.disabled=false;}
+});
+document.querySelector('#whCopy').addEventListener('click',async()=>{const value=document.querySelector('#whOutput').value;if(!value){whStatus.textContent='Nothing to copy yet.';return}try{await navigator.clipboard.writeText(value);whStatus.textContent='Transcript copied.'}catch(e){whStatus.textContent='Copy blocked by browser; select the transcript and copy manually.'}});
 </script>
 </body></html>
