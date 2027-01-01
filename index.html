@@ -14,10 +14,10 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}button,.tab{border:1px s
 .section{margin-top:30px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}.section h2{font-size:21px;margin:0 0 4px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.filters input,.filters select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--silver);font:inherit}.filters input{flex:1;min-width:190px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.tool{border:1px solid var(--line);background:linear-gradient(160deg,var(--panel2),var(--panel));border-radius:15px;padding:16px;display:flex;flex-direction:column;min-height:205px}.tool h3{margin:0;font-size:17px}.tool p{margin:8px 0;color:#b3bfce;font-size:13px;flex:1}.meta{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.tag{font-size:11px;padding:3px 8px;border:1px solid #3b4657;border-radius:20px;color:#c4cfdd}.tag.open{border-color:#35684c;color:var(--green)}.actions{display:flex;gap:8px;align-items:center}.actions a{color:#a9caff;text-decoration:none;font-size:13px}.actions button{padding:6px 9px;font-size:12px}
 .workflow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.step{border:1px solid var(--line);background:var(--panel);padding:16px;border-radius:14px}.step b{color:var(--blue);font-size:12px}.step h3{font-size:15px;margin:6px 0}.step p{font-size:13px;color:var(--muted);margin:0}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.list{padding-left:20px;color:#c1ccda}.list li{margin:7px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;max-width:100%;overflow:hidden}.panel canvas,.panel video{max-width:100%}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.list{padding-left:20px;color:#c1ccda}.list li{margin:7px 0}
 footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workflow{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.stat{border-left:0;border-top:1px solid #45536a;padding:15px 0 0}}
-@media(max-width:560px){header{position:static}.grid,.workflow,.two{grid-template-columns:1fr}.wrap{padding:18px 14px 50px}.hero{padding:20px}}
+@media(max-width:560px){header{position:static}.grid,.workflow,.two{grid-template-columns:minmax(0,1fr)}.wrap{padding:18px 14px 50px}.hero{padding:20px}}
 </style></head>
 <body>
 <header><div class="brand"><div class="mark">AX</div><div><h1>ALEX MOVIE PRODUCTION</h1><div class="sub">Independent filmmaking • AI tools • Open workflows</div></div></div>
@@ -34,7 +34,7 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 <div class="grid" id="tools"></div></section>
 
 <section id="tooltest" class="view section" hidden>
-<h2>Tool Lab — Batch 2 (5 tools)</h2>
+<h2>Tool Lab — Batch 2 (6 tools)</h2>
 <p class="muted">These tools open and run inside this Alex Studio page. Model weights and browser libraries download on first use; inference runs locally in the browser.</p>
 <div class="two">
 <div class="panel">
