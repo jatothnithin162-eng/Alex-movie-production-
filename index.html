@@ -167,6 +167,9 @@ function drawStorageProjects(){const el=document.querySelector('#storageProjects
 document.querySelector('#saveStorageProject').addEventListener('click',()=>{const nameInput=document.querySelector('#storageProject');const gbInput=document.querySelector('#storageGB');const name=nameInput.value.trim();const rawGB=gbInput.value.trim();const gb=Number(rawGB);const msg=document.querySelector('#storageMessage');msg.textContent='';if(!name||!rawGB||!Number.isFinite(gb)||gb<1){msg.textContent='Please enter a project name and a valid storage amount of at least 1 GB.';return}try{const rows=readStorageProjects();const existing=rows.findIndex(p=>String(p.name).trim().toLowerCase()===name.toLowerCase());const record={name,gb,createdAt:new Date().toISOString()};if(existing>=0){rows[existing]={...rows[existing],...record};}else{rows.push(record)}localStorage.setItem(storageKey,JSON.stringify(rows));drawStorageProjects();msg.textContent=existing>=0?'Existing project estimate updated on this browser.':'Project estimate saved successfully on this browser.';nameInput.value='';gbInput.value='';}catch(error){msg.textContent='Could not save in this browser. Check browser storage permissions or available space, then try again.';}});
 drawStorageProjects();
 
+drawStorageProjects();
+
+</script>
 <script type="module">
 const threeStatus=document.querySelector('#threeStatus');
 try{
@@ -196,4 +199,4 @@ window.addEventListener('load',()=>{
  player.addEventListener('error',()=>status.textContent='FAIL — Player loaded, but sample media could not play.');
 });
 </script>
-</script></body></html>
+</body></html>
