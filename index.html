@@ -234,7 +234,7 @@ document.querySelector('#ffLoad').addEventListener('click',async()=>{
  const b=document.querySelector('#ffLoad');b.disabled=true;ffStatus.textContent='Loading FFmpeg WebAssembly engine (large download)…';
  try{
   const [{FFmpeg},{toBlobURL}]=await Promise.all([import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/+esm'),import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/+esm')]);
-  ffmpeg=new FFmpeg();const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+  ffmpeg=new FFmpeg();const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
   ffmpeg.on('log',({message})=>{if(message)ffStatus.textContent=message.slice(-220)});
   const workerURL=new URL('./vendor/ffmpeg-worker/worker.js',location.href).href;
   await ffmpeg.load({classWorkerURL:workerURL,coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
